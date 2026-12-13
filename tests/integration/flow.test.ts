@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { count } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import { createPgliteDb, type Db } from "@/server/db/client";
-import { assignments, characters } from "@/server/db/schema";
+import { assignments, characters, loginAttempts } from "@/server/db/schema";
 import { ensureBaseRows } from "@/server/services/setup";
 import {
   LOCK_WINDOW_MS,
+  MAX_FAILED_ATTEMPTS,
   countActiveSessions,
   getLinkStatuses,
   getSessionCharacterId,
@@ -119,10 +120,36 @@ describe("login", () => {
     }
     // Otros personajes no se ven afectados
     expect((await login(db, { characterId: "bea", code: codes.bea, pepper: PEPPER, now: at(10_000) })).ok).toBe(true);
+    // Desde otro cliente (otra IP), el dueño sigue entrando: nadie puede bloquear a otro
+    expect(
+      (await login(db, { characterId: "ana", code: codes.ana, pepper: PEPPER, now: at(10_000), clientKey: "phone" })).ok,
+    ).toBe(true);
     // Pasada la ventana, vuelve a funcionar
     expect(
       (await login(db, { characterId: "ana", code: codes.ana, pepper: PEPPER, now: at(LOCK_WINDOW_MS + 5_000) })).ok,
     ).toBe(true);
+  });
+
+  it("concurrent wrong attempts cannot exceed the limit", async () => {
+    const results = await Promise.all(
+      Array.from({ length: 30 }, (_, i) =>
+        login(db, { characterId: "ana", code: "bad", pepper: PEPPER, now: at(i), clientKey: "attacker" }),
+      ),
+    );
+    expect(results.filter((r) => !r.ok && r.reason === "invalid")).toHaveLength(MAX_FAILED_ATTEMPTS);
+    expect(results.filter((r) => !r.ok && r.reason === "locked")).toHaveLength(30 - MAX_FAILED_ATTEMPTS);
+    const rows = await db.select({ n: count() }).from(loginAttempts).where(eq(loginAttempts.characterId, "ana"));
+    expect(rows[0].n).toBe(MAX_FAILED_ATTEMPTS);
+  });
+
+  it("a login racing a code rotation never leaves a session for the old code", async () => {
+    const [loginResult] = await Promise.all([
+      login(db, { characterId: "ana", code: codes.ana, pepper: PEPPER, now: t0 }),
+      rotateCode(db, { characterId: "ana", pepper: PEPPER, now: t0 }),
+    ]);
+    // O el login fue antes (y la rotación borró su sesión) o después (y el código viejo ya no vale)
+    if (loginResult.ok) expect(await getSessionCharacterId(db, loginResult.token, t0)).toBeNull();
+    expect(await countActiveSessions(db, "ana", t0)).toBe(0);
   });
 
   it("rotating a code invalidates the old code and every session of that character", async () => {

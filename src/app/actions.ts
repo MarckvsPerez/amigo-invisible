@@ -11,6 +11,7 @@ import { revealMyAssignment, runDraw, startDelivery } from "@/server/services/dr
 import {
   clearSessionCookie,
   getAppDb,
+  getClientKey,
   getViewer,
   readSessionToken,
   setSessionCookie,
@@ -25,7 +26,13 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   if (!code.trim()) return { status: "error", message: "Escribe tu código." };
 
   const db = await getAppDb();
-  const result = await login(db, { characterId, code, pepper: getCodePepper(), now: serverNow() });
+  const result = await login(db, {
+    characterId,
+    code,
+    pepper: getCodePepper(),
+    now: serverNow(),
+    clientKey: await getClientKey(),
+  });
 
   if (!result.ok) {
     if (result.reason === "locked") {

@@ -61,6 +61,8 @@ Cuidado:
 - Si cambias `CODE_PEPPER`, todos los códigos dejan de valer.
 - Supabase Free pausa los proyectos tras ~1 semana sin actividad. Entra en la web unos días antes del evento o reactívalo desde el panel.
 - Quien tenga acceso directo a la base de datos puede ver las asignaciones (tabla `assignments`).
+- El admin podría regenerar el código de alguien, entrar como esa persona y ver su asignación (se le cerrarían las sesiones, así que se notaría). El admin tiene que ser de confianza.
+- El límite de intentos (5 fallos / 15 min) es por luchador y por IP: nadie puede dejar fuera a otro desde su conexión.
 - `EVENT_NOW_OVERRIDE` solo existe para los tests y se ignora si hay `DATABASE_URL`.
 
 ## Scripts

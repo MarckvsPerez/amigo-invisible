@@ -1,6 +1,7 @@
 import "server-only";
 import { io } from "next/cache";
-import { cookies } from "next/headers";
+import { createHash } from "node:crypto";
+import { cookies, headers } from "next/headers";
 import { characterIds, isAdminCharacter } from "@/content/characters";
 import { getDb, type Db } from "./db/client";
 import { serverNow } from "./env";
@@ -53,4 +54,14 @@ export async function readSessionToken(): Promise<string | undefined> {
 
 export async function clearSessionCookie() {
   (await cookies()).delete(SESSION_COOKIE);
+}
+
+/**
+ * Identificador del cliente para el límite de intentos: hash de la IP (no se guarda la IP).
+ * En Vercel, `x-forwarded-for` lo pone la plataforma; su primer valor es la IP del cliente.
+ */
+export async function getClientKey(): Promise<string> {
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+  return createHash("sha256").update(`login:${ip}`).digest("hex").slice(0, 32);
 }

@@ -1,0 +1,2 @@
+ALTER TABLE "login_attempts" ADD COLUMN "client_key" text DEFAULT '' NOT NULL;--> statement-breakpoint
+CREATE INDEX "login_attempts_character_client_time_idx" ON "login_attempts" USING btree ("character_id","client_key","attempted_at");

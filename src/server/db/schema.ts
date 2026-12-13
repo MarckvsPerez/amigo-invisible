@@ -27,10 +27,15 @@ export const loginAttempts = pgTable(
   {
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
     characterId: text("character_id").notNull(),
+    /** Hash del cliente (IP): el bloqueo es por personaje + cliente, para que nadie pueda bloquear a otro. */
+    clientKey: text("client_key").notNull().default(""),
     attemptedAt: timestamp("attempted_at", { withTimezone: true }).notNull(),
     ok: boolean("ok").notNull(),
   },
-  (t) => [index("login_attempts_character_time_idx").on(t.characterId, t.attemptedAt)],
+  (t) => [
+    index("login_attempts_character_time_idx").on(t.characterId, t.attemptedAt),
+    index("login_attempts_character_client_time_idx").on(t.characterId, t.clientKey, t.attemptedAt),
+  ],
 );
 
 /** Fila única (id = 1) con el estado global del evento. */

@@ -22,57 +22,63 @@ export type LoginResult =
 /**
  * Comprueba el código del personaje elegido. Si es correcto crea una sesión y, la primera vez,
  * marca el personaje como vinculado. Un código incorrecto no modifica el estado del personaje.
+ *
+ * - El bloqueo por intentos fallidos es por personaje + cliente (`clientKey`, hash de la IP):
+ *   un tercero no puede dejar a nadie fuera desde su conexión.
+ * - Todo ocurre en una transacción con `FOR UPDATE` sobre el personaje: los intentos concurrentes
+ *   se serializan (el límite no se puede saltar en paralelo) y un login no puede colarse
+ *   entre la lectura del hash y una rotación de código.
  */
 export async function login(
   db: Db,
-  input: { characterId: string; code: string; pepper: string; now: Date },
+  input: { characterId: string; code: string; pepper: string; now: Date; clientKey?: string },
 ): Promise<LoginResult> {
   const { characterId, pepper, now } = input;
+  const clientKey = input.clientKey ?? "";
   const windowStart = new Date(now.getTime() - LOCK_WINDOW_MS);
-
-  const failures = await db
-    .select({ attemptedAt: loginAttempts.attemptedAt })
-    .from(loginAttempts)
-    .where(
-      and(
-        eq(loginAttempts.characterId, characterId),
-        eq(loginAttempts.ok, false),
-        gt(loginAttempts.attemptedAt, windowStart),
-      ),
-    )
-    .orderBy(loginAttempts.attemptedAt);
-
-  if (failures.length >= MAX_FAILED_ATTEMPTS) {
-    const oldest = failures[failures.length - MAX_FAILED_ATTEMPTS].attemptedAt;
-    const retryAfterMs = oldest.getTime() + LOCK_WINDOW_MS - now.getTime();
-    return { ok: false, reason: "locked", retryAfterSeconds: Math.max(1, Math.ceil(retryAfterMs / 1000)) };
-  }
-
-  const [row] = await db.select().from(characters).where(eq(characters.id, characterId));
   const code = normalizeCode(input.code);
-  const valid = !!row?.codeHash && !!code && verifyCode(code, row.codeHash, pepper);
 
-  if (!valid) {
-    // Solo registramos intentos contra personajes que existen, para no llenar la tabla de basura.
-    if (row) await db.insert(loginAttempts).values({ characterId, attemptedAt: now, ok: false });
-    return { ok: false, reason: "invalid" };
-  }
+  return db.transaction(async (tx): Promise<LoginResult> => {
+    const [row] = await tx.select().from(characters).where(eq(characters.id, characterId)).for("update");
+    // Personaje inexistente: no registramos nada, para no llenar la tabla de basura.
+    if (!row) return { ok: false, reason: "invalid" };
 
-  const token = generateSessionToken();
-  const expiresAt = new Date(now.getTime() + SESSION_TTL_MS);
+    const failures = await tx
+      .select({ attemptedAt: loginAttempts.attemptedAt })
+      .from(loginAttempts)
+      .where(
+        and(
+          eq(loginAttempts.characterId, characterId),
+          eq(loginAttempts.clientKey, clientKey),
+          eq(loginAttempts.ok, false),
+          gt(loginAttempts.attemptedAt, windowStart),
+        ),
+      )
+      .orderBy(loginAttempts.attemptedAt);
 
-  const firstLink = await db.transaction(async (tx) => {
+    if (failures.length >= MAX_FAILED_ATTEMPTS) {
+      const oldest = failures[failures.length - MAX_FAILED_ATTEMPTS].attemptedAt;
+      const retryAfterMs = oldest.getTime() + LOCK_WINDOW_MS - now.getTime();
+      return { ok: false, reason: "locked", retryAfterSeconds: Math.max(1, Math.ceil(retryAfterMs / 1000)) };
+    }
+
+    const valid = !!row.codeHash && !!code && verifyCode(code, row.codeHash, pepper);
+    if (!valid) {
+      await tx.insert(loginAttempts).values({ characterId, clientKey, attemptedAt: now, ok: false });
+      return { ok: false, reason: "invalid" };
+    }
+
+    const token = generateSessionToken();
+    const expiresAt = new Date(now.getTime() + SESSION_TTL_MS);
     await tx.insert(sessions).values({ tokenHash: hashSessionToken(token), characterId, createdAt: now, expiresAt });
-    await tx.insert(loginAttempts).values({ characterId, attemptedAt: now, ok: true });
+    await tx.insert(loginAttempts).values({ characterId, clientKey, attemptedAt: now, ok: true });
     const linked = await tx
       .update(characters)
       .set({ linkedAt: now })
       .where(and(eq(characters.id, characterId), isNull(characters.linkedAt)))
       .returning({ id: characters.id });
-    return linked.length > 0;
+    return { ok: true, token, firstLink: linked.length > 0, expiresAt };
   });
-
-  return { ok: true, token, firstLink, expiresAt };
 }
 
 export async function getSessionCharacterId(db: Db, token: string | undefined, now: Date): Promise<string | null> {

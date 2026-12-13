@@ -1,6 +1,6 @@
 # amigo-invisible-v1 · Amigo invisible con selector de luchadores
 
-Status: done (pendiente de revisión final)
+Status: done (revisado; hallazgos W1, W2, S1 y U1 corregidos, S2 y U2 documentados en Risks)
 
 ## Why
 Marc quiere una web de amigo invisible para su grupo, barata de alojar y divertida: un selector de personajes al estilo de los juegos de lucha, fichas con bromas y sugerencias, acceso con un código personal, sorteo privado y una cuenta atrás para la entrega. Fuente: `Conversacion_amigo_invisible.md` (RF-01..RF-26).
@@ -22,7 +22,7 @@ Marc quiere una web de amigo invisible para su grupo, barata de alojar y diverti
 ### R2. Acceso por código (RF-05, RF-07..11, RF-13)
 - Given el código correcto del personaje elegido, when lo introduzco, then se crea sesión (cookie HttpOnly), el personaje queda vinculado y aparece como «Tu personaje».
 - Given un código incorrecto o de otro personaje, when lo introduzco, then se rechaza con mensaje genérico y no cambia ningún estado.
-- Given 5 fallos en 15 minutos para un personaje, when vuelvo a intentarlo, then se bloquea temporalmente.
+- Given 5 fallos en 15 minutos para un personaje desde un mismo cliente (IP), when vuelvo a intentarlo desde ese cliente, then se bloquea temporalmente; desde otro cliente el dueño sigue pudiendo entrar.
 - Given ya vinculado, when entro desde otro dispositivo con el mismo código, then accedo y conservo mi asignación.
 - Given sesión iniciada, when cierro sesión, then sigo vinculado y el sorteo no cambia.
 
@@ -64,4 +64,6 @@ Marc quiere una web de amigo invisible para su grupo, barata de alojar y diverti
 ## Risks
 - Supabase Free pausa proyectos inactivos: reactivar antes del evento.
 - Quien tenga acceso a la BD puede ver las asignaciones (asumido en el documento).
+- El admin puede regenerar el código de otra persona, entrar como ella y ver su asignación. La persona lo notaría (sus sesiones se cierran), pero técnicamente es posible: el admin tiene que ser de confianza. Aceptado para v1.
+- La concurrencia del sorteo y del login se ha probado en PGlite, que serializa transacciones. En Postgres real la protegen el `UPDATE ... WHERE draw_status='pending'` (bloqueo de fila), `SELECT ... FOR UPDATE` sobre el personaje en el login y las restricciones únicas; no se ha ejecutado contra un Postgres real.
 - `CODE_PEPPER` debe ser igual en el entorno donde se generan los códigos y en producción; cambiarlo invalida todos los códigos.
