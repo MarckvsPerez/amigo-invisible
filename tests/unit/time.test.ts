@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calendarDate, getCountdown, isDeliveryOpen } from "@/domain/time";
+import { calendarDate, describeEventDate, getCountdown, isDeliveryOpen } from "@/domain/time";
 
 const TZ = "Europe/Madrid";
 
@@ -43,5 +43,15 @@ describe("isDeliveryOpen", () => {
 
   it("stays open after the event", () => {
     expect(isDeliveryOpen(deliveryAt, new Date("2026-12-26T10:00:00+01:00"), TZ)).toBe(true);
+  });
+});
+
+describe("describeEventDate", () => {
+  it("joins the occasion with the day, without the time, in the event's time zone", () => {
+    const at = new Date("2027-01-03T14:00:00+01:00");
+    expect(describeEventDate("Comida", at, "Europe/Madrid")).toBe("Comida · domingo 3 de enero");
+    expect(describeEventDate("", at, "Europe/Madrid")).toBe("domingo 3 de enero");
+    // 00:30 en Madrid sigue siendo el día 3 aunque en UTC sea el 2.
+    expect(describeEventDate("", new Date("2027-01-02T23:30:00Z"), "Europe/Madrid")).toBe("domingo 3 de enero");
   });
 });

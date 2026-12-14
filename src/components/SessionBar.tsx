@@ -5,13 +5,15 @@ import { getViewer, type Viewer } from "@/server/session";
 
 export function SessionBar({ viewer }: { viewer: Viewer | null }) {
   if (!viewer) {
-    return <p className="text-xs uppercase tracking-[0.3em] text-dim">Pulsa tu luchador para entrar</p>;
+    // En móvil ocuparía una línea entera bajo el título: la ficha ya tiene el botón de entrar.
+    return <p className="hidden text-xs uppercase tracking-[0.3em] text-dim sm:block">Pulsa tu foto para entrar</p>;
   }
   const me = getCharacter(viewer.characterId);
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm">
       <span className="text-dim">
-        Jugando como{" "}
+        {/* En móvil basta el nombre; el texto sigue ahí para lectores de pantalla. */}
+        <span className="sr-only sm:not-sr-only">Has entrado como </span>
         <strong className="font-display text-lg text-paper" style={{ color: me?.color }}>
           {me?.name}
         </strong>
@@ -25,7 +27,10 @@ export function SessionBar({ viewer }: { viewer: Viewer | null }) {
         </Link>
       )}
       <form action={logoutAction}>
-        <button type="submit" className="text-xs uppercase tracking-wider text-dim underline-offset-4 hover:text-paper hover:underline">
+        <button
+          type="submit"
+          className="text-xs uppercase tracking-wider text-dim underline-offset-4 hover:text-paper hover:underline"
+        >
           Cerrar sesión
         </button>
       </form>

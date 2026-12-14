@@ -23,7 +23,7 @@ export default defineConfig({
     env: {
       PGLITE_DIR,
       // El día de la entrega, una hora antes: habilita /entrega en el servidor.
-      EVENT_NOW_OVERRIDE: "2026-12-24T20:00:00+01:00",
+      EVENT_NOW_OVERRIDE: "2027-01-10T13:00:00+01:00",
     },
   },
 });

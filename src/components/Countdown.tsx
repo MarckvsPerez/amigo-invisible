@@ -5,7 +5,7 @@ import { getCountdown } from "@/domain/time";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export function Countdown({ targetIso, size = "md" }: { targetIso: string; size?: "md" | "xl" }) {
+export function Countdown({ targetIso, size = "md" }: { targetIso: string; size?: "sm" | "md" | "xl" }) {
   // La hora solo se calcula en el cliente para evitar desajustes de hidratación.
   const [now, setNow] = useState<Date | null>(null);
 
@@ -29,8 +29,28 @@ export function Countdown({ targetIso, size = "md" }: { targetIso: string; size?
 
   if (c?.done) {
     return (
-      <p className={`font-display text-gold ${big ? "text-6xl" : "text-3xl"}`} role="status">
+      <p
+        className={`font-display text-gold ${big ? "text-6xl" : size === "sm" ? "text-xl" : "text-3xl"}`}
+        role="status"
+      >
         ¡Es la hora!
+      </p>
+    );
+  }
+
+  // Compacta, en una línea y sin segundos: para el pie en móvil.
+  if (size === "sm") {
+    const unit = "font-ui text-xs normal-case text-dim";
+    return (
+      <p
+        className="font-display whitespace-nowrap text-2xl leading-none tabular-nums"
+        role="timer"
+        aria-label={c ? `Faltan ${c.days} días, ${c.hours} horas y ${c.minutes} minutos` : "Cargando cuenta atrás"}
+      >
+        {units[0].value}
+        <span className={unit}>d</span> {units[1].value}
+        <span className={unit}>h</span> {units[2].value}
+        <span className={unit}>m</span>
       </p>
     );
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import Image from "next/image";
+import { CharacterPhoto } from "./CharacterPhoto";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { revealAction } from "@/app/actions";
@@ -67,7 +67,7 @@ export function RevealStage({
   };
 
   const shown = pool.find((c) => c.id === shownId) ?? null;
-  const target = phase === "done" ? pool.find((c) => c.id === targetId) ?? null : null;
+  const target = phase === "done" ? (pool.find((c) => c.id === targetId) ?? null) : null;
 
   return (
     <div className="grid gap-8">
@@ -79,11 +79,26 @@ export function RevealStage({
 
         <div className="relative z-10 flex flex-col items-center">
           <motion.span
-            className="font-display text-6xl text-blood drop-shadow-[0_0_24px_rgb(255_42_61/0.6)] sm:text-8xl"
+            className="block text-blood drop-shadow-[0_0_24px_rgb(255_42_61/0.6)]"
             animate={phase === "spinning" && !reduce ? { scale: [1, 1.15, 1], rotate: [-4, 4, -4] } : { scale: 1 }}
-            transition={{ duration: 0.5, repeat: phase === "spinning" ? Infinity : 0 }}
+            transition={{
+              duration: 0.5,
+              repeat: phase === "spinning" ? Infinity : 0,
+            }}
+            aria-hidden
           >
-            VS
+            <svg
+              viewBox="0 0 24 24"
+              className="size-16 sm:size-24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            >
+              <rect x="3" y="8" width="18" height="4" />
+              <path d="M5 12v9h14v-9M12 8v13" />
+              <path d="M12 8C10.5 4.5 7 4 7 6.2 7 7.6 9 8 12 8Zm0 0c1.5-3.5 5-4 5-1.8C17 7.6 15 8 12 8Z" />
+            </svg>
           </motion.span>
         </div>
 
@@ -123,9 +138,7 @@ export function RevealStage({
             Descubrir a quién regalo
           </button>
         )}
-        {phase === "spinning" && (
-          <p className="font-display animate-blink text-2xl text-gold">Buscando rival…</p>
-        )}
+        {phase === "spinning" && <p className="font-display animate-blink text-2xl text-gold">Barajando…</p>}
         {phase === "error" && (
           <>
             <p role="alert" className="text-blood">
@@ -144,35 +157,13 @@ export function RevealStage({
             className="grid w-full max-w-3xl gap-6"
           >
             <div>
-              <p className="text-xs uppercase tracking-[0.35em] text-dim">Tu objetivo es</p>
+              <p className="text-xs uppercase tracking-[0.35em] text-dim">Regalas a</p>
               <p className="font-display text-6xl leading-none sm:text-8xl" style={{ color: target.color }}>
                 {target.name}
               </p>
-              <p className="mt-1 text-paper/80">
-                {target.nickname} · {target.tagline}
-              </p>
-            </div>
-
-            <div className="clip-panel grid gap-4 bg-ink-2 p-5 text-left sm:grid-cols-2 sm:p-7">
-              <div>
-                <h2 className="font-display text-2xl text-gold">Ideas de regalo</h2>
-                <ul className="mt-2 space-y-1.5">
-                  {target.giftIdeas.map((g) => (
-                    <li key={g} className="flex gap-2">
-                      <span aria-hidden>🎁</span>
-                      {g}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h2 className="font-display text-2xl text-gold">Golpes especiales</h2>
-                <ul className="mt-2 space-y-1.5 text-paper/80">
-                  {target.jokes.map((j) => (
-                    <li key={j}>✦ {j}</li>
-                  ))}
-                </ul>
-              </div>
+              {(target.nickname || target.tagline) && (
+                <p className="mt-1 text-paper/80">{[target.nickname, target.tagline].filter(Boolean).join(" · ")}</p>
+              )}
             </div>
 
             <p className="text-sm text-dim">Es secreto: nadie más puede verlo. Ni siquiera el organizador.</p>
@@ -215,15 +206,16 @@ function FighterCard({
   return (
     <figure
       className={`relative aspect-[3/4] w-full overflow-hidden bg-ink-3 ${side === "left" ? "-skew-x-3" : "skew-x-3"}`}
-      style={{ boxShadow: highlight ? `0 0 60px ${character.color}` : undefined }}
+      style={{
+        boxShadow: highlight ? `0 0 60px ${character.color}` : undefined,
+      }}
     >
-      <Image
-        src={character.image}
+      <CharacterPhoto
+        character={character}
         alt={flicker ? "" : `Retrato de ${character.name}`}
-        fill
-        sizes="(min-width: 640px) 40vw, 45vw"
-        unoptimized={character.image.endsWith(".svg")}
-        className={`object-cover ${flicker ? "brightness-75 contrast-125" : ""}`}
+        zoomed
+        sizes="(min-width: 640px) 40vw, 60vw"
+        className={flicker ? "brightness-75 contrast-125" : ""}
       />
       <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink to-transparent p-3 pt-10">
         <span className="block text-[0.65rem] uppercase tracking-[0.3em]" style={{ color: character.color }}>
@@ -239,7 +231,7 @@ function FighterCard({
 function MysteryCard() {
   return (
     <div className="stripes relative flex aspect-[3/4] w-full skew-x-3 items-center justify-center bg-ink-3">
-      <span className="font-display text-8xl text-dim sm:text-9xl" aria-label="Rival desconocido">
+      <span className="font-display text-8xl text-dim sm:text-9xl" aria-label="Por descubrir">
         ?
       </span>
       <span aria-hidden className="absolute inset-0 border-4 border-dashed border-dim/40" />

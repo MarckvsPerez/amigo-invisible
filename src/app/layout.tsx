@@ -19,7 +19,9 @@ const ui = Chakra_Petch({
 
 export const metadata: Metadata = {
   title: event.name,
-  description: "Elige a tu luchador, descubre a quién regalas y prepárate para el reparto.",
+  description: "Busca tu nombre, descubre a quién regalas y prepárate para el reparto.",
+  // Web privada del grupo con fotos de personas reales: que no la indexe ningún buscador.
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

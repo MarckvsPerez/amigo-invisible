@@ -1,26 +1,24 @@
 /**
- * Fichas de los luchadores.
+ * Fichas de los participantes.
  *
- * Contenido de EJEMPLO: sustitúyelo por el de tus amigos.
  * - `id` es estable y enlaza la ficha con la base de datos: no lo cambies después de generar códigos.
- * - `image` apunta a un archivo de `public/` (jpg, png, webp o svg). Recomendado: 600x800, retrato.
+ * - `image` apunta a un archivo de `public/` (jpg, png, webp o svg). Mejor en vertical (3:4).
+ * - `focus` dice dónde está la cara en la foto (en % del ancho y del alto) y cuánto acercarla
+ *   en las miniaturas. Sin `focus` se centra la parte de arriba.
+ * - `nickname` (apodo) y `tagline` (frase) son opcionales: se muestran junto al nombre si existen.
  * - Marca con `isAdmin: true` a quien pueda lanzar el sorteo y la entrega.
  */
-
-export type Stat = { label: string; value: number }; // value: 0..10
 
 export type Character = {
   id: string;
   name: string;
-  nickname: string;
-  tagline: string;
-  description: string;
-  jokes: string[];
-  giftIdeas: string[];
+  nickname?: string;
+  tagline?: string;
   image: string;
   /** Color principal de la ficha (hex). */
   color: string;
-  stats: Stat[];
+  /** Posición de la cara (0-100 %) y zoom de las miniaturas (1 = sin zoom). */
+  focus?: { x: number; y: number; zoom?: number };
   isAdmin?: boolean;
 };
 
@@ -28,108 +26,125 @@ export const characters: Character[] = [
   {
     id: "marc",
     name: "Marc",
-    nickname: "El Organizador",
-    tagline: "«Ya os mando el enlace por el grupo»",
-    description:
-      "Maestro del Excel y de los recordatorios a las 23:59. Ha montado esta web en lugar de comprar los regalos con tiempo.",
-    jokes: [
-      "Lleva desde octubre preguntando el presupuesto.",
-      "Su especial: el combo «¿quién falta por pagar?».",
-    ],
-    giftIdeas: ["Taza «Yo lo organicé»", "Calcetines con estampado absurdo", "Un juego de mesa"],
-    image: "/characters/marc.svg",
+    nickname: "El Nómada",
+    tagline: "«Esta es la última mudanza, lo juro»",
+    image: "/characters/marc.jpg",
     color: "#ff3b30",
-    stats: [
-      { label: "Puntualidad", value: 9 },
-      { label: "Paciencia", value: 4 },
-      { label: "Nivel de friki", value: 10 },
-    ],
+    focus: { x: 50, y: 26, zoom: 2.2 },
     isAdmin: true,
   },
   {
-    id: "laura",
-    name: "Laura",
-    nickname: "La Crítica",
-    tagline: "«Esto ya lo tenía»",
-    description:
-      "Detecta un regalo de última hora a diez metros. Si no le gusta, lo sabrás por su cara antes que por sus palabras.",
-    jokes: ["Devuelve regalos con ticket regalo como deporte olímpico.", "Su golpe final: la ceja levantada."],
-    giftIdeas: ["Una planta difícil de matar", "Libro de su autora favorita", "Velas aromáticas"],
-    image: "/characters/laura.svg",
+    id: "adri",
+    name: "Adri",
+    nickname: "Ex-jugador de San Lorenzo",
+    tagline: "«Vistas de la ciudad desde su Penthouse en LA»",
+    image: "/characters/adri.jpg",
     color: "#ff9f0a",
-    stats: [
-      { label: "Exigencia", value: 10 },
-      { label: "Sinceridad", value: 9 },
-      { label: "Paciencia", value: 3 },
-    ],
+    focus: { x: 33, y: 55 },
+  },
+  {
+    id: "alejandro-moreno",
+    name: "Alejandro Moreno",
+    nickname: "El sombras",
+    tagline: "Proximo rival de Topuria",
+    image: "/characters/alejandro-moreno.jpg",
+    color: "#ffd60a",
+    focus: { x: 46, y: 13, zoom: 2.4 },
+  },
+  {
+    id: "angel",
+    name: "Ángel",
+    nickname: "El Desertor",
+    tagline: "«Volveré… al menos para el amigo invisible»",
+    image: "/characters/angel.webp",
+    color: "#30d158",
+    focus: { x: 50, y: 47, zoom: 2.8 },
+  },
+  {
+    id: "claudia",
+    name: "Claudia",
+    image: "/characters/claudia.jpg",
+    color: "#7c83ff",
+    focus: { x: 50, y: 36, zoom: 1.6 },
+  },
+  {
+    id: "dani",
+    name: "Dani",
+    nickname: "#41",
+    tagline: "«Chauqetero profesional»",
+    image: "/characters/dani.jpg",
+    color: "#64d2ff",
+    focus: { x: 46, y: 35, zoom: 1.9 },
+  },
+  {
+    id: "ivan",
+    name: "Iván",
+    nickname: "Ivan Tolstoi",
+    tagline: "«Lo que es de uno es de todos»",
+    image: "/characters/ivan.webp",
+    color: "#0a84ff",
+    focus: { x: 42, y: 36 },
   },
   {
     id: "javi",
     name: "Javi",
-    nickname: "El Último Minuto",
-    tagline: "«Tranquilos, que llego»",
-    description:
-      "Compra los regalos de camino a la cena. Domina la técnica secreta del envoltorio con papel de periódico.",
-    jokes: ["Su combo: llegar tarde + traer patatas.", "Cree que el 24 de diciembre es el día 26."],
-    giftIdeas: ["Un reloj (por si acaso)", "Agenda", "Altavoz bluetooth"],
-    image: "/characters/javi.svg",
-    color: "#30d158",
-    stats: [
-      { label: "Puntualidad", value: 1 },
-      { label: "Carisma", value: 9 },
-      { label: "Improvisación", value: 10 },
-    ],
-  },
-  {
-    id: "nuria",
-    name: "Núria",
-    nickname: "La Estratega",
-    tagline: "«Tengo una lista»",
-    description:
-      "Tiene una hoja de cálculo para cada cumpleaños desde 2014. Nunca pierde a los juegos de mesa (nunca).",
-    jokes: ["Ha calculado la probabilidad de que le toques tú.", "Su golpe especial: el «te lo dije»."],
-    giftIdeas: ["Puzzle de 1000 piezas", "Juego de estrategia", "Cuaderno bonito"],
-    image: "/characters/nuria.svg",
-    color: "#0a84ff",
-    stats: [
-      { label: "Estrategia", value: 10 },
-      { label: "Competitividad", value: 10 },
-      { label: "Humildad", value: 2 },
-    ],
-  },
-  {
-    id: "pau",
-    name: "Pau",
-    nickname: "El Chef",
-    tagline: "«Esto con un poco de sal...»",
-    description:
-      "Convierte cualquier quedada en una cena de cinco platos. Opina de tu tortilla aunque no le preguntes.",
-    jokes: ["Lleva su propio cuchillo a las barbacoas.", "Su ataque final: el aceite de trufa."],
-    giftIdeas: ["Especias raras", "Delantal", "Libro de recetas"],
-    image: "/characters/pau.svg",
+    nickname: "El Consultor",
+    tagline: "Siempre dispuesto a eschar y dar consejos",
+    image: "/characters/javi.png",
     color: "#bf5af2",
-    stats: [
-      { label: "Cocina", value: 10 },
-      { label: "Modestia", value: 2 },
-      { label: "Hambre", value: 9 },
-    ],
+    focus: { x: 16, y: 31, zoom: 3.2 },
   },
   {
-    id: "sara",
-    name: "Sara",
-    nickname: "La Viajera",
-    tagline: "«Este finde me voy a...»",
-    description:
-      "Ha estado en más países que en cenas del grupo. Siempre trae un imán de recuerdo, aunque nadie tenga nevera libre.",
-    jokes: ["Responde al grupo con tres días de desfase horario.", "Su combo: escala + retraso + selfie."],
-    giftIdeas: ["Organizador de maleta", "Guía de viaje", "Adaptador universal"],
-    image: "/characters/sara.svg",
-    color: "#64d2ff",
-    stats: [
-      { label: "Kilómetros", value: 10 },
-      { label: "Cobertura", value: 2 },
-      { label: "Buen rollo", value: 9 },
-    ],
+    id: "neila",
+    name: "Neila",
+    nickname: "Capitán de Juan XXIII",
+    tagline: "Mejores estadisticas que el resto de la plantilla juntos, tampoco es muy dificil",
+    image: "/characters/neila.webp",
+    color: "#ff8fd8",
+    focus: { x: 52, y: 23, zoom: 3 },
+  },
+  {
+    id: "pipo",
+    name: "Pipo",
+    nickname: "El Míster",
+    tagline: "«Con esta plantilla, hacemos lo que podemos»",
+    image: "/characters/pipo.jpg",
+    color: "#ff375f",
+    focus: { x: 54, y: 39 },
+  },
+  {
+    id: "prieto",
+    name: "Prieto",
+    nickname: "El After",
+    tagline: "«Un whisky con Red Bull también es un desayuno»",
+    image: "/characters/prieto.jpg",
+    color: "#d4a373",
+    focus: { x: 52, y: 43, zoom: 3.2 },
+  },
+  {
+    id: "raul",
+    name: "Raúl",
+    nickname: "Khar-Xun",
+    tagline: "«Próxima parada: China»",
+    image: "/characters/raul.jpg",
+    color: "#66d4cf",
+    focus: { x: 50, y: 18, zoom: 1.9 },
+  },
+  {
+    id: "sergio",
+    name: "Sergio",
+    image: "/characters/sergio.jpg",
+    color: "#a3e635",
+    focus: { x: 41, y: 19, zoom: 3.2 },
+  },
+  {
+    id: "toro",
+    name: "Toro",
+    nickname: "El Último Futbolista",
+    tagline: "«Tercera catalana, pero en activo»",
+    image: "/characters/toro.jpg",
+    color: "#ff6b35",
+    focus: { x: 33, y: 18, zoom: 2.2 },
   },
 ];
 

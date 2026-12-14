@@ -47,3 +47,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /e2e/.data/
+
+# notas en crudo sobre los participantes: nunca al repo
+/Fichas.md

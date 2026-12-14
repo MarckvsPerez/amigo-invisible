@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { characters } from "@/content/characters";
 import { event } from "@/content/event";
-import { formatEventDate, isDeliveryOpen } from "@/domain/time";
+import { describeEventDate, isDeliveryOpen } from "@/domain/time";
 import { Countdown } from "@/components/Countdown";
 import { DeliveryStage } from "@/components/DeliveryStage";
 import { HeaderSession } from "@/components/SessionBar";
@@ -38,11 +38,11 @@ async function DeliveryContent() {
   if (!open) {
     return (
       <section className="flex min-h-[70vh] flex-col items-center justify-center gap-8 text-center">
-        <p className="text-xs uppercase tracking-[0.5em] text-dim">Round final · bloqueado</p>
+        <p className="text-xs uppercase tracking-[0.5em] text-dim">Entrega de regalos · aún cerrada</p>
         <h1 className="font-display text-5xl sm:text-7xl">
           Aún no es <span className="text-gold">el día</span>
         </h1>
-        <p className="text-paper/80 first-letter:uppercase">{formatEventDate(deliveryAt, event.timeZone)}</p>
+        <p className="text-paper/80 first-letter:uppercase">{describeEventDate(event.occasion, deliveryAt, event.timeZone)}</p>
         <Countdown targetIso={event.deliveryAt} size="xl" />
         <Link href="/" className="text-sm uppercase tracking-wider text-gold hover:underline">
           Volver al selector

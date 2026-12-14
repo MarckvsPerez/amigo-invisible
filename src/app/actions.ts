@@ -22,7 +22,7 @@ export type LoginState = { status: "idle" } | { status: "error"; message: string
 export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const characterId = String(formData.get("characterId") ?? "");
   const code = String(formData.get("code") ?? "");
-  if (!getCharacter(characterId)) return { status: "error", message: "Ese luchador no existe." };
+  if (!getCharacter(characterId)) return { status: "error", message: "Ese participante no existe." };
   if (!code.trim()) return { status: "error", message: "Escribe tu código." };
 
   const db = await getAppDb();
@@ -42,7 +42,7 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
         message: `Demasiados intentos. Vuelve a probar en ${minutes} ${minutes === 1 ? "minuto" : "minutos"}.`,
       };
     }
-    return { status: "error", message: "Código incorrecto para este luchador." };
+    return { status: "error", message: "Código incorrecto para este participante." };
   }
 
   await setSessionCookie(result.token, result.expiresAt);
@@ -73,7 +73,7 @@ export type AdminState = { status: "idle" } | { status: "error"; message: string
 
 const DRAW_ERRORS: Record<string, string> = {
   ALREADY_DONE: "El sorteo ya está hecho. No se puede repetir.",
-  TOO_FEW: "Hacen falta al menos dos luchadores.",
+  TOO_FEW: "Hacen falta al menos dos participantes.",
   NO_SOLUTION: "Con esas exclusiones no hay ningún sorteo posible. Revisa `event.exclusions`.",
   UNKNOWN_ID: "Hay una exclusión con un id que no existe. Revisa `event.exclusions`.",
   DUPLICATE_ID: "Hay ids repetidos en `characters.ts`.",
@@ -108,7 +108,7 @@ export async function rotateCodeAction(_prev: RotateState, formData: FormData): 
   const viewer = await getViewer();
   if (!viewer?.isAdmin) return { status: "error", message: "Solo el administrador puede cambiar códigos." };
   const characterId = String(formData.get("characterId") ?? "");
-  if (!getCharacter(characterId)) return { status: "error", message: "Ese luchador no existe." };
+  if (!getCharacter(characterId)) return { status: "error", message: "Ese participante no existe." };
 
   const db = await getAppDb();
   const pepper = getCodePepper();

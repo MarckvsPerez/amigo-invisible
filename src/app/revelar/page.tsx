@@ -19,7 +19,7 @@ export default function RevealPage() {
       </SiteHeader>
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-8 sm:px-6">
         <h1 className="font-display mb-6 text-center text-4xl sm:text-5xl">
-          Here comes a new <span className="text-blood">rival</span>
+          ¿A quién te ha <span className="text-blood">tocado</span>?
         </h1>
         <Suspense fallback={<p className="text-center text-dim">Cargando…</p>}>
           <RevealContent />
@@ -42,12 +42,12 @@ function Notice({ children }: { children: React.ReactNode }) {
 
 async function RevealContent() {
   const viewer = await getViewer();
-  if (!viewer) return <Notice>Inicia sesión con tu luchador para descubrir a quién regalas.</Notice>;
+  if (!viewer) return <Notice>Inicia sesión para descubrir a quién regalas.</Notice>;
 
   const db = await getAppDb();
   const status = await getEventStatus(db);
   if (status.drawStatus !== "done") {
-    return <Notice>El sorteo todavía no se ha hecho. ¡Calienta mientras tanto!</Notice>;
+    return <Notice>El sorteo todavía no se ha hecho. Vuelve cuando el organizador lo lance.</Notice>;
   }
 
   const mine = await getMyAssignment(db, viewer.characterId);

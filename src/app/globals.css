@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Escritorio con poca altura (portátiles de 720-820 px): compactamos para
+   que la portada siga cabiendo en una pantalla. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 820px));
+
 @theme {
   --color-ink: #07070c;
   --color-ink-2: #0f0f18;
@@ -11,6 +15,15 @@
   --color-ok: #3ef08a;
   --font-display: var(--font-display-face), "Impact", sans-serif;
   --font-ui: var(--font-ui-face), ui-sans-serif, sans-serif;
+}
+
+/* Tailwind v4 ya no pone cursor de mano en los botones (v3 sí): lo recuperamos. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
 }
 
 :root {

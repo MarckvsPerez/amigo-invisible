@@ -39,7 +39,7 @@ async function AdminContent() {
   if (!viewer?.isAdmin) {
     return (
       <div className="clip-panel mt-8 bg-ink-2 p-8">
-        <p className="text-lg">Esta zona es solo para el organizador. Inicia sesión con su luchador.</p>
+        <p className="text-lg">Esta zona es solo para el organizador. Inicia sesión con su perfil.</p>
         <Link href="/" className="mt-4 inline-block text-sm uppercase tracking-wider text-gold hover:underline">
           Volver al selector
         </Link>
@@ -71,7 +71,7 @@ async function AdminContent() {
           <>
             <p className="text-paper/80">
               {allLinked
-                ? "Todos los luchadores están vinculados. Puedes lanzar el sorteo."
+                ? "Todos los participantes están vinculados. Puedes lanzar el sorteo."
                 : `Faltan ${characters.length - readyCount} por vincularse. El sorteo se habilita cuando estén todos.`}
               {event.exclusions.length > 0 && ` Se respetarán ${event.exclusions.length} exclusiones.`}
             </p>
@@ -85,7 +85,7 @@ async function AdminContent() {
 
       <section aria-labelledby="fighters-title" className="clip-panel bg-ink-2 p-6 sm:p-8">
         <h2 id="fighters-title" className="font-display text-3xl">
-          Luchadores <span className="text-gold tabular-nums">{readyCount}/{characters.length}</span>
+          Participantes <span className="text-gold tabular-nums">{readyCount}/{characters.length}</span>
         </h2>
         <ul className="mt-4 divide-y divide-ink-3">
           {characters.map((c) => {
@@ -106,7 +106,7 @@ async function AdminContent() {
           })}
         </ul>
         <p className="mt-4 text-xs text-dim">
-          Envía cada código por privado. Compartir un código es compartir el acceso a ese luchador.
+          Envía cada código por privado. Compartir un código es compartir el acceso a ese perfil.
         </p>
       </section>
 
@@ -115,7 +115,7 @@ async function AdminContent() {
           Entrega
         </h2>
         <p className="text-paper/80">
-          El día del evento, abre la pantalla de entrega en la tele, inicia sesión allí con tu luchador y pulsa «¡A
+          El día del evento, abre la pantalla de entrega en la tele, inicia sesión allí con tu perfil y pulsa «¡A
           repartir!».
           {status.deliveryStartedAt && ` Última señal: ${dateTime(status.deliveryStartedAt)}.`}
         </p>

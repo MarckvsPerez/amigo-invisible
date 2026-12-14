@@ -49,7 +49,7 @@ export function DeliveryStage({ isAdmin, guests }: { isAdmin: boolean; guests: {
       <AnimatePresence mode="wait">
         {step === "ready" && (
           <motion.div key="ready" exit={{ opacity: 0, scale: 1.4 }} className="grid justify-items-center gap-8">
-            <p className="text-xs uppercase tracking-[0.5em] text-dim">Round final</p>
+            <p className="text-xs uppercase tracking-[0.5em] text-dim">Entrega de regalos</p>
             <h1 className="font-display text-6xl leading-[0.9] sm:text-8xl lg:text-9xl">
               ¿Todos <span className="text-gold">listos</span>?
             </h1>

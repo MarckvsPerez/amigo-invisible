@@ -36,13 +36,14 @@ export function isDeliveryOpen(deliveryAt: Date, now: Date, timeZone: string): b
   return calendarDate(now, timeZone) >= calendarDate(deliveryAt, timeZone);
 }
 
-export function formatEventDate(instant: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat("es-ES", {
-    timeZone,
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(instant);
+/** Día del evento sin hora, en minúsculas: «domingo 3 de enero». */
+export function formatEventDay(instant: Date, timeZone: string): string {
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("es-ES", { timeZone, ...options }).format(instant);
+  return `${part({ weekday: "long" })} ${part({ day: "numeric" })} de ${part({ month: "long" })}`;
+}
+
+/** Texto de la fecha para mostrar: «Comida · domingo 3 de enero» (o solo el día si no hay ocasión). */
+export function describeEventDate(occasion: string, instant: Date, timeZone: string): string {
+  return [occasion, formatEventDay(instant, timeZone)].filter(Boolean).join(" · ");
 }

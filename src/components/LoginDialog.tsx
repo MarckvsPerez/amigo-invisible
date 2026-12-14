@@ -38,11 +38,11 @@ export function LoginDialog({
       <form action={action} className="clip-panel relative border-l-4 border-[var(--accent)] bg-ink-3 p-6 sm:p-8">
         <div className="stripes absolute inset-0 opacity-40" aria-hidden />
         <div className="relative">
-          <p className="text-xs uppercase tracking-[0.35em] text-dim">Jugador 1 · Identifícate</p>
+          <p className="text-xs uppercase tracking-[0.35em] text-dim">Entra con tu código</p>
           <h2 id="login-title" className="font-display mt-1 text-4xl leading-none">
             {character.name}
           </h2>
-          <p className="mt-1 text-sm text-[var(--accent)]">{character.nickname}</p>
+          {character.nickname && <p className="mt-1 text-sm text-[var(--accent)]">{character.nickname}</p>}
 
           <input type="hidden" name="characterId" value={character.id} />
           <label htmlFor="code" className="mt-6 block text-xs uppercase tracking-[0.25em] text-dim">
@@ -81,7 +81,7 @@ export function LoginDialog({
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => ref.current?.close()}
               className="clip-slant-sm px-4 py-3 text-sm uppercase tracking-widest text-dim hover:text-paper"
             >
               Cancelar
