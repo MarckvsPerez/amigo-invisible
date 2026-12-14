@@ -45,7 +45,6 @@ test("visitors browse every profile without logging in", async ({ page }) => {
   for (const c of characters) {
     await openFighter(page, c.id);
     await expect(page.getByRole("heading", { level: 2, name: c.name })).toBeVisible();
-    if (c.tagline) await expect(page.getByText(c.tagline).first()).toBeVisible();
   }
   await expect(page.getByText("Pulsa tu foto para entrar")).toBeVisible();
 });

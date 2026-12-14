@@ -161,9 +161,6 @@ export function RevealStage({
               <p className="font-display text-6xl leading-none sm:text-8xl" style={{ color: target.color }}>
                 {target.name}
               </p>
-              {(target.nickname || target.tagline) && (
-                <p className="mt-1 text-paper/80">{[target.nickname, target.tagline].filter(Boolean).join(" · ")}</p>
-              )}
             </div>
 
             <p className="text-sm text-dim">Es secreto: nadie más puede verlo. Ni siquiera el organizador.</p>
