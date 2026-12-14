@@ -20,7 +20,7 @@ En local no hace falta Docker ni variables de entorno: sin `DATABASE_URL` se usa
 
 | Qué | Dónde |
 | --- | --- |
-| Participantes (nombre, foto, encuadre, color y, opcionalmente, apodo y frase) | `src/content/characters.ts` |
+| Participantes (nombre, foto, encuadre y color) | `src/content/characters.ts` |
 | Quién es admin | `isAdmin: true` en su ficha |
 | Fotos | `public/characters/<id>.jpg` (retrato ~600×800) y `image` en la ficha |
 | Nombre, fecha/hora, zona horaria, lugar, presupuesto | `src/content/event.ts` |

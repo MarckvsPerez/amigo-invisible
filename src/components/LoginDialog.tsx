@@ -42,7 +42,6 @@ export function LoginDialog({
           <h2 id="login-title" className="font-display mt-1 text-4xl leading-none">
             {character.name}
           </h2>
-          {character.nickname && <p className="mt-1 text-sm text-[var(--accent)]">{character.nickname}</p>}
 
           <input type="hidden" name="characterId" value={character.id} />
           <label htmlFor="code" className="mt-6 block text-xs uppercase tracking-[0.25em] text-dim">

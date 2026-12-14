@@ -81,7 +81,7 @@ export function FighterSelect({ characters, linked, viewerId, giftTargetId }: Fi
                     type="button"
                     onClick={() => choose(c.id)}
                     aria-pressed={isSelected}
-                    aria-label={`${c.name}${c.nickname ? `, ${c.nickname}` : ""}${linked[c.id] ? ", listo" : ", pendiente"}${isMine ? ", eres tú" : ""}${isTarget ? ", te ha tocado" : ""}`}
+                    aria-label={`${c.name}${linked[c.id] ? ", listo" : ", pendiente"}${isMine ? ", eres tú" : ""}${isTarget ? ", te ha tocado" : ""}`}
                     className="group relative block aspect-[3/4] w-full overflow-hidden bg-ink-3 outline-none"
                     style={{ ["--tile" as string]: c.color }}
                   >
@@ -165,24 +165,16 @@ export function FighterSelect({ characters, linked, viewerId, giftTargetId }: Fi
                 </div>
               </div>
 
-              {/* Apodo, nombre y frase, con el estado y el botón de entrar debajo: en móvil van encima
-                  de la foto; desde sm, abajo en su columna. */}
+              {/* Nombre, con el estado y el botón de entrar debajo: en móvil van encima de la foto;
+                  desde sm, abajo en su columna. */}
               <div className="relative flex flex-col justify-end lg:min-h-0">
                 <header className="min-w-0 p-5 pb-3 sm:p-7 sm:pb-4 lg:p-6 lg:pb-3">
-                  {selected.nickname && (
-                    <p className="mb-1.5 text-xs font-bold uppercase tracking-[0.35em] text-[var(--accent)] [text-shadow:0_1px_6px_rgb(7_7_12/0.95)]">
-                      {selected.nickname}
-                    </p>
-                  )}
                   <h2
                     id={`name-${selected.id}`}
                     className="font-display text-5xl leading-[0.85] sm:text-7xl short:text-6xl"
                   >
                     {selected.name}
                   </h2>
-                  {selected.tagline && (
-                    <p className="mt-2 line-clamp-2 text-sm italic text-paper/80 sm:text-base">{selected.tagline}</p>
-                  )}
                 </header>
 
                 <footer className="flex shrink-0 flex-wrap items-center gap-3 px-5 pb-5 sm:px-7 sm:pb-7 lg:px-6 lg:pb-6 lg:pt-3 short:pb-4">
