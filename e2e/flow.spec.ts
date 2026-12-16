@@ -71,7 +71,7 @@ test("a wrong code or another fighter's code is rejected and links nobody", asyn
 });
 
 test("full flow: link everyone, draw, reveal privately, deliver", async ({ browser }) => {
-  // Vincula un dispositivo por participante: con 14 personas pasa del minuto por defecto.
+  // Vincula un dispositivo por participante: con 15 personas pasa del minuto por defecto.
   test.setTimeout(180_000);
   const [first, second] = characters.filter((c) => !c.isAdmin);
 

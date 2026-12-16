@@ -85,6 +85,13 @@ export const characters: Character[] = [
     focus: { x: 52, y: 23, zoom: 3 },
   },
   {
+    id: "paulix",
+    name: "Paulix",
+    image: "/characters/paulix.jpg",
+    color: "#d1d5db",
+    focus: { x: 41, y: 43, zoom: 2.6 },
+  },
+  {
     id: "pipo",
     name: "Pipo",
     image: "/characters/pipo.jpg",
