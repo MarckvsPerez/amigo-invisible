@@ -17,7 +17,16 @@ async function createDb(): Promise<Db> {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
     // prepare: false → compatible con el pooler de Supabase en modo transacción.
-    const client = postgres(url, { prepare: false, max: 5 });
+    // Timeouts (segundos): en Vercel la función se congela con conexiones abiertas que Supabase
+    // cierra mientras tanto; sin ellos, la siguiente consulta espera indefinidamente a un socket muerto.
+    const client = postgres(url, {
+      prepare: false,
+      max: 5,
+      idle_timeout: 20,
+      connect_timeout: 10,
+      query_timeout: 15,
+      max_lifetime: 60 * 5,
+    });
     return drizzle(client, { schema }) as unknown as Db;
   }
 
