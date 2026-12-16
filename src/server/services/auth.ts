@@ -1,4 +1,4 @@
-import { and, count, eq, gt, isNull } from "drizzle-orm";
+import { and, count, eq, gt, isNull, lt } from "drizzle-orm";
 import {
   generateCode,
   generateSessionToken,
@@ -42,6 +42,11 @@ export async function login(
     const [row] = await tx.select().from(characters).where(eq(characters.id, characterId)).for("update");
     // Personaje inexistente: no registramos nada, para no llenar la tabla de basura.
     if (!row) return { ok: false, reason: "invalid" };
+
+    // Los intentos fuera de la ventana ya no cuentan: se borran para que la tabla no crezca sin límite.
+    await tx
+      .delete(loginAttempts)
+      .where(and(eq(loginAttempts.characterId, characterId), lt(loginAttempts.attemptedAt, windowStart)));
 
     const failures = await tx
       .select({ attemptedAt: loginAttempts.attemptedAt })

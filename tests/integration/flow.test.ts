@@ -130,6 +130,24 @@ describe("login", () => {
     ).toBe(true);
   });
 
+  it("prunes the character's attempts once they fall out of the lock window", async () => {
+    for (let i = 0; i < 3; i++) {
+      await login(db, { characterId: "ana", code: "bad", pepper: PEPPER, now: at(i * 1000) });
+    }
+    await login(db, { characterId: "bea", code: "bad", pepper: PEPPER, now: at(0) });
+    const later = at(LOCK_WINDOW_MS + 60_000);
+    await login(db, { characterId: "ana", code: "bad", pepper: PEPPER, now: later });
+
+    const ana = await db
+      .select({ attemptedAt: loginAttempts.attemptedAt })
+      .from(loginAttempts)
+      .where(eq(loginAttempts.characterId, "ana"));
+    expect(ana.map((r) => r.attemptedAt.getTime())).toEqual([later.getTime()]);
+    // Solo se purga el personaje que intenta entrar
+    const bea = await db.select({ n: count() }).from(loginAttempts).where(eq(loginAttempts.characterId, "bea"));
+    expect(bea[0].n).toBe(1);
+  });
+
   it("concurrent wrong attempts cannot exceed the limit", async () => {
     const results = await Promise.all(
       Array.from({ length: 30 }, (_, i) =>
